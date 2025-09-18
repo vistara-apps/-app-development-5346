@@ -7,43 +7,45 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'hsl(220, 10%, 98%)',
-        accent: 'hsl(30, 90%, 60%)',
-        primary: 'hsl(220, 70%, 50%)',
-        surface: 'hsl(0, 0%, 100%)',
-        'text-primary': 'hsl(220, 15%, 15%)',
-        'text-secondary': 'hsl(220, 15%, 45%)',
+        primary: {
+          50: '#f0f4ff',
+          100: '#e0e7ff', 
+          500: '#6366f1',
+          600: '#4f46e5',
+          700: '#4338ca'
+        },
+        accent: {
+          50: '#fef7ed',
+          100: '#fef3e2',
+          500: '#f97316',
+          600: '#ea580c'
+        },
+        surface: '#ffffff',
+        bg: '#fafafa',
+        text: {
+          primary: '#1f2937',
+          secondary: '#6b7280'
+        }
       },
-      borderRadius: {
-        'sm': '6px',
-        'md': '10px',
-        'lg': '16px',
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif']
       },
       spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '12px',
-        'lg': '20px',
-        'xl': '32px',
+        xs: '4px',
+        sm: '8px',
+        md: '12px',
+        lg: '20px',
+        xl: '32px'
+      },
+      borderRadius: {
+        sm: '6px',
+        md: '10px',
+        lg: '16px'
       },
       boxShadow: {
-        'card': '0 4px 12px hsla(220, 15%, 15%, 0.08)',
-        'modal': '0 12px 32px hsla(220, 15%, 15%, 0.12)',
-      },
-      animation: {
-        'fade-in': 'fadeIn 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-        'slide-up': 'slideUp 300ms cubic-bezier(0.4, 0, 0.2, 1)',
-      },
-      keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-      },
+        card: '0 4px 12px rgba(31, 41, 55, 0.08)',
+        modal: '0 12px 32px rgba(31, 41, 55, 0.12)'
+      }
     },
   },
   plugins: [],
