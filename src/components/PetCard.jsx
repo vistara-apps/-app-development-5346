@@ -1,115 +1,111 @@
 import React from 'react'
-import { Heart, MapPin, Calendar, Star } from 'lucide-react'
-import { useApp } from '../context/AppContext'
-import MatchScoreIndicator from './MatchScoreIndicator'
+import { Heart, MapPin, Calendar, Activity } from 'lucide-react'
+import clsx from 'clsx'
 
-export default function PetCard({ pet, variant = 'profile', onFavorite, onView }) {
-  const { favorites, addFavorite, removeFavorite } = useApp()
-  const isFavorited = favorites.includes(pet.petId)
-  
-  const handleFavoriteClick = (e) => {
-    e.stopPropagation()
-    if (isFavorited) {
-      removeFavorite(pet.petId)
-    } else {
-      addFavorite(pet.petId)
+function PetCard({ pet, variant = 'profile' }) {
+  const getEnergyColor = (energy) => {
+    switch (energy) {
+      case 'very-low': return 'bg-blue-100 text-blue-800'
+      case 'low': return 'bg-green-100 text-green-800'
+      case 'medium': return 'bg-yellow-100 text-yellow-800'
+      case 'high': return 'bg-orange-100 text-orange-800'
+      case 'very-high': return 'bg-red-100 text-red-800'
+      default: return 'bg-gray-100 text-gray-800'
     }
-    onFavorite?.(pet.petId)
   }
-  
-  const handleCardClick = () => {
-    onView?.(pet.petId)
+
+  const formatEnergyLevel = (energy) => {
+    return energy?.split('-').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1)
+    ).join(' ') || 'Medium'
   }
-  
+
   return (
-    <div 
-      className="bg-surface rounded-lg shadow-card overflow-hidden cursor-pointer transform transition-all duration-200 hover:shadow-modal hover:-translate-y-1"
-      onClick={handleCardClick}
-    >
-      {/* Image */}
-      <div className="relative h-48 bg-gray-200 overflow-hidden">
-        <img 
-          src={pet.image || `https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=400&h=300&fit=crop`}
+    <div className={clsx(
+      'relative',
+      variant === 'matchResult' && 'animate-fade-in'
+    )}>
+      {/* Pet Image */}
+      <div className="relative overflow-hidden rounded-lg mb-4">
+        <img
+          src={pet.image}
           alt={pet.name}
-          className="w-full h-full object-cover"
+          className="w-full h-48 object-cover transition-transform duration-200 hover:scale-105"
         />
-        
-        {/* Favorite button */}
-        <button
-          onClick={handleFavoriteClick}
-          className={`
-            absolute top-3 right-3 p-2 rounded-full transition-colors
-            ${isFavorited 
-              ? 'bg-red-500 text-white' 
-              : 'bg-white bg-opacity-90 text-gray-600 hover:text-red-500'
-            }
-          `}
-        >
-          <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
-        </button>
-        
-        {/* Match score for matchResult variant */}
-        {variant === 'matchResult' && pet.matchScore !== undefined && (
-          <div className="absolute top-3 left-3">
-            <MatchScoreIndicator score={pet.matchScore} />
-          </div>
-        )}
-      </div>
-      
-      {/* Content */}
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="text-lg font-semibold text-text-primary">{pet.name}</h3>
-          <span className="text-sm text-text-secondary bg-gray-100 px-2 py-1 rounded-full">
-            {pet.species === 'dog' ? '🐕' : pet.species === 'cat' ? '🐱' : '🐾'} {pet.breed}
+        <div className="absolute top-3 right-3">
+          <button className="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-colors">
+            <Heart className="h-4 w-4 text-text-secondary hover:text-red-500" />
+          </button>
+        </div>
+        <div className="absolute bottom-3 left-3">
+          <span className={clsx(
+            'px-2 py-1 rounded-full text-xs font-medium',
+            getEnergyColor(pet.temperament?.energy)
+          )}>
+            {formatEnergyLevel(pet.temperament?.energy)} Energy
           </span>
         </div>
-        
-        <div className="flex items-center space-x-4 text-sm text-text-secondary mb-3">
+      </div>
+
+      {/* Pet Info */}
+      <div className="space-y-3">
+        <div>
+          <h3 className="text-xl font-semibold text-text-primary">{pet.name}</h3>
+          <p className="text-text-secondary">{pet.breed} • {pet.species}</p>
+        </div>
+
+        <div className="flex items-center space-x-4 text-sm text-text-secondary">
           <div className="flex items-center space-x-1">
-            <Calendar className="w-4 h-4" />
-            <span>{pet.age} year{pet.age !== 1 ? 's' : ''} old</span>
+            <Calendar className="h-4 w-4" />
+            <span>{pet.age} {pet.age === 1 ? 'year' : 'years'} old</span>
           </div>
           <div className="flex items-center space-x-1">
-            <MapPin className="w-4 h-4" />
-            <span>Local Shelter</span>
+            <Activity className="h-4 w-4" />
+            <span>{pet.temperament?.sociability || 'Friendly'}</span>
           </div>
         </div>
-        
-        {pet.description && (
-          <p className="text-sm text-text-secondary mb-3 line-clamp-2">
-            {pet.description}
-          </p>
-        )}
-        
-        {/* Temperament indicators */}
-        <div className="flex flex-wrap gap-1 mb-3">
-          {pet.behavioralNotes.goodWithKids && (
-            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+
+        {/* Behavioral Tags */}
+        <div className="flex flex-wrap gap-2">
+          {pet.behavioralNotes?.goodWithKids && (
+            <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">
               Good with kids
             </span>
           )}
-          {pet.behavioralNotes.goodWithPets && (
-            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-              Pet friendly
+          {pet.behavioralNotes?.goodWithPets && (
+            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+              Good with pets
             </span>
           )}
-          {pet.temperament.friendly >= 8 && (
-            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-              Very friendly
+          {pet.medicalHistory?.vaccinated && (
+            <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs">
+              Vaccinated
+            </span>
+          )}
+          {pet.medicalHistory?.spayed && (
+            <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">
+              Spayed/Neutered
             </span>
           )}
         </div>
-        
-        {/* Match score details for matchResult variant */}
-        {variant === 'matchResult' && pet.matchScore !== undefined && (
-          <div className="border-t pt-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-text-primary">Match Score</span>
-              <div className="flex items-center space-x-1">
-                <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                <span className="text-sm font-semibold text-text-primary">{pet.matchScore}%</span>
-              </div>
+
+        {/* Exercise Needs */}
+        {pet.behavioralNotes?.exerciseNeeds && (
+          <div className="text-sm">
+            <span className="text-text-secondary">Exercise needs: </span>
+            <span className="font-medium capitalize">
+              {pet.behavioralNotes.exerciseNeeds.replace('-', ' ')}
+            </span>
+          </div>
+        )}
+
+        {variant === 'profile' && (
+          <div className="pt-3 border-t border-gray-100">
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-text-secondary">Trainability:</span>
+              <span className="font-medium capitalize">
+                {pet.temperament?.trainability || 'Medium'}
+              </span>
             </div>
           </div>
         )}
@@ -117,3 +113,5 @@ export default function PetCard({ pet, variant = 'profile', onFavorite, onView }
     </div>
   )
 }
+
+export default PetCard

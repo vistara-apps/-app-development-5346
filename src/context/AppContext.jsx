@@ -2,265 +2,251 @@ import React, { createContext, useContext, useReducer, useEffect } from 'react'
 
 const AppContext = createContext()
 
-// Mock data
-const mockPets = [
-  {
-    petId: '1',
-    shelterId: '1',
-    name: 'Luna',
-    species: 'dog',
-    breed: 'Golden Retriever',
-    age: 3,
-    temperament: { friendly: 9, energetic: 7, trainable: 8, social: 9 },
-    medicalHistory: { vaccinated: true, spayed: true, allergies: [] },
-    behavioralNotes: { goodWithKids: true, goodWithPets: true, housebroken: true },
-    status: 'available',
-    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=400&h=300&fit=crop',
-    description: 'Luna is a friendly and energetic Golden Retriever who loves playing fetch and swimming.',
-  },
-  {
-    petId: '2',
-    shelterId: '1',
-    name: 'Max',
-    species: 'dog',
-    breed: 'German Shepherd',
-    age: 5,
-    temperament: { friendly: 7, energetic: 6, trainable: 9, social: 6 },
-    medicalHistory: { vaccinated: true, spayed: false, allergies: [] },
-    behavioralNotes: { goodWithKids: true, goodWithPets: false, housebroken: true },
-    status: 'available',
-    image: 'https://images.unsplash.com/photo-1605568427561-40dd23c2acea?w=400&h=300&fit=crop',
-    description: 'Max is a loyal and intelligent German Shepherd, perfect for an experienced dog owner.',
-  },
-  {
-    petId: '3',
-    shelterId: '1',
-    name: 'Whiskers',
-    species: 'cat',
-    breed: 'Domestic Shorthair',
-    age: 2,
-    temperament: { friendly: 8, energetic: 5, trainable: 4, social: 7 },
-    medicalHistory: { vaccinated: true, spayed: true, allergies: [] },
-    behavioralNotes: { goodWithKids: true, goodWithPets: true, litterTrained: true },
-    status: 'available',
-    image: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=300&fit=crop',
-    description: 'Whiskers is a calm and affectionate cat who enjoys quiet companionship.',
-  },
-  {
-    petId: '4',
-    shelterId: '1',
-    name: 'Bella',
-    species: 'dog',
-    breed: 'Mixed Breed',
-    age: 1,
-    temperament: { friendly: 9, energetic: 8, trainable: 6, social: 8 },
-    medicalHistory: { vaccinated: true, spayed: false, allergies: [] },
-    behavioralNotes: { goodWithKids: true, goodWithPets: true, housebroken: false },
-    status: 'available',
-    image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=300&fit=crop',
-    description: 'Bella is a playful puppy with lots of energy and love to give.',
-  },
-  {
-    petId: '5',
-    shelterId: '1',
-    name: 'Charlie',
-    species: 'dog',
-    breed: 'Labrador',
-    age: 4,
-    temperament: { friendly: 9, energetic: 7, trainable: 8, social: 9 },
-    medicalHistory: { vaccinated: true, spayed: true, allergies: [] },
-    behavioralNotes: { goodWithKids: true, goodWithPets: true, housebroken: true },
-    status: 'available',
-    image: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=400&h=300&fit=crop',
-    description: 'Charlie is a gentle and well-trained Labrador, perfect for families.',
-  }
-]
-
+// Initial state
 const initialState = {
   user: null,
-  pets: mockPets,
-  adopterProfile: null,
+  userRole: null, // 'adopter' | 'shelter_admin'
+  pets: [],
   matches: [],
-  favorites: [],
-  shelterData: {
-    adoptionStats: {
-      totalAdoptions: 127,
-      successfulMatches: 95,
-      returnRate: 8,
-      avgMatchScore: 85
-    },
-    recentAdoptions: []
-  }
+  shelters: [],
+  currentView: 'landing', // 'landing' | 'adopter-dashboard' | 'shelter-dashboard' | 'profile-setup'
+  loading: false,
+  error: null
 }
 
+// Action types
+const ActionTypes = {
+  SET_USER: 'SET_USER',
+  SET_PETS: 'SET_PETS',
+  SET_MATCHES: 'SET_MATCHES',
+  SET_CURRENT_VIEW: 'SET_CURRENT_VIEW',
+  SET_LOADING: 'SET_LOADING',
+  SET_ERROR: 'SET_ERROR',
+  ADD_PET: 'ADD_PET',
+  UPDATE_PET: 'UPDATE_PET',
+  CLEAR_ERROR: 'CLEAR_ERROR'
+}
+
+// Reducer
 function appReducer(state, action) {
   switch (action.type) {
-    case 'LOGIN':
-      return { ...state, user: action.payload }
-    case 'LOGOUT':
-      return { ...state, user: null, adopterProfile: null }
-    case 'SET_ADOPTER_PROFILE':
-      return { ...state, adopterProfile: action.payload }
-    case 'SET_MATCHES':
-      return { ...state, matches: action.payload }
-    case 'ADD_FAVORITE':
-      return { 
-        ...state, 
-        favorites: [...state.favorites, action.payload] 
-      }
-    case 'REMOVE_FAVORITE':
-      return { 
-        ...state, 
-        favorites: state.favorites.filter(id => id !== action.payload) 
-      }
-    case 'ADD_PET':
+    case ActionTypes.SET_USER:
       return {
         ...state,
-        pets: [...state.pets, action.payload]
+        user: action.payload.user,
+        userRole: action.payload.role,
+        currentView: action.payload.role === 'adopter' ? 'adopter-dashboard' : 'shelter-dashboard'
       }
-    case 'UPDATE_PET':
+    case ActionTypes.SET_PETS:
+      return { ...state, pets: action.payload }
+    case ActionTypes.SET_MATCHES:
+      return { ...state, matches: action.payload }
+    case ActionTypes.SET_CURRENT_VIEW:
+      return { ...state, currentView: action.payload }
+    case ActionTypes.SET_LOADING:
+      return { ...state, loading: action.payload }
+    case ActionTypes.SET_ERROR:
+      return { ...state, error: action.payload }
+    case ActionTypes.ADD_PET:
+      return { ...state, pets: [...state.pets, action.payload] }
+    case ActionTypes.UPDATE_PET:
       return {
         ...state,
         pets: state.pets.map(pet => 
           pet.petId === action.payload.petId ? action.payload : pet
         )
       }
+    case ActionTypes.CLEAR_ERROR:
+      return { ...state, error: null }
     default:
       return state
   }
 }
 
-// AI Matching Algorithm (simplified)
-function calculateMatchScore(adopterProfile, pet) {
-  if (!adopterProfile) return 0
-  
-  let score = 0
-  const factors = []
-  
-  // Experience level matching
-  if (adopterProfile.experienceLevel === 'beginner' && pet.temperament.trainable >= 7) {
-    score += 20
-    factors.push('Easy to train')
+// Mock data
+const mockPets = [
+  {
+    petId: '1',
+    shelterId: 'shelter1',
+    name: 'Luna',
+    species: 'Dog',
+    breed: 'Golden Retriever',
+    age: 3,
+    temperament: { energy: 'high', sociability: 'friendly', trainability: 'high' },
+    medicalHistory: { vaccinated: true, spayed: true, allergies: [] },
+    behavioralNotes: { goodWithKids: true, goodWithPets: true, exerciseNeeds: 'high' },
+    status: 'available',
+    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=300&h=300&fit=crop'
+  },
+  {
+    petId: '2',
+    shelterId: 'shelter1',
+    name: 'Whiskers',
+    species: 'Cat',
+    breed: 'Maine Coon',
+    age: 2,
+    temperament: { energy: 'medium', sociability: 'selective', trainability: 'medium' },
+    medicalHistory: { vaccinated: true, spayed: true, allergies: [] },
+    behavioralNotes: { goodWithKids: true, goodWithPets: false, exerciseNeeds: 'low' },
+    status: 'available',
+    image: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=300&h=300&fit=crop'
+  },
+  {
+    petId: '3',
+    shelterId: 'shelter1',
+    name: 'Max',
+    species: 'Dog',
+    breed: 'Border Collie',
+    age: 4,
+    temperament: { energy: 'very-high', sociability: 'friendly', trainability: 'very-high' },
+    medicalHistory: { vaccinated: true, neutered: true, allergies: [] },
+    behavioralNotes: { goodWithKids: true, goodWithPets: true, exerciseNeeds: 'very-high' },
+    status: 'available',
+    image: 'https://images.unsplash.com/photo-1551717743-49959800b1f6?w=300&h=300&fit=crop'
+  },
+  {
+    petId: '4',
+    shelterId: 'shelter1',
+    name: 'Bella',
+    species: 'Dog',
+    breed: 'French Bulldog',
+    age: 1,
+    temperament: { energy: 'low', sociability: 'friendly', trainability: 'medium' },
+    medicalHistory: { vaccinated: true, spayed: false, allergies: [] },
+    behavioralNotes: { goodWithKids: true, goodWithPets: true, exerciseNeeds: 'low' },
+    status: 'available',
+    image: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=300&h=300&fit=crop'
+  },
+  {
+    petId: '5',
+    shelterId: 'shelter1',
+    name: 'Oliver',
+    species: 'Cat',
+    breed: 'British Shorthair',
+    age: 5,
+    temperament: { energy: 'low', sociability: 'calm', trainability: 'low' },
+    medicalHistory: { vaccinated: true, neutered: true, allergies: [] },
+    behavioralNotes: { goodWithKids: true, goodWithPets: true, exerciseNeeds: 'very-low' },
+    status: 'available',
+    image: 'https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=300&h=300&fit=crop'
   }
-  if (adopterProfile.experienceLevel === 'experienced' && pet.temperament.trainable < 7) {
-    score += 15
-    factors.push('Needs experienced owner')
-  }
-  
-  // Energy level matching
-  const adopterActivity = adopterProfile.lifestyle?.activityLevel || 'moderate'
-  if (adopterActivity === 'high' && pet.temperament.energetic >= 7) {
-    score += 25
-    factors.push('High energy match')
-  }
-  if (adopterActivity === 'low' && pet.temperament.energetic <= 5) {
-    score += 25
-    factors.push('Calm companion')
-  }
-  if (adopterActivity === 'moderate') {
-    score += 15
-    factors.push('Balanced energy')
-  }
-  
-  // Household composition
-  if (adopterProfile.householdComposition?.hasChildren && pet.behavioralNotes.goodWithKids) {
-    score += 20
-    factors.push('Great with kids')
-  }
-  if (adopterProfile.householdComposition?.hasOtherPets && pet.behavioralNotes.goodWithPets) {
-    score += 15
-    factors.push('Pet-friendly')
-  }
-  
-  // Living situation
-  if (adopterProfile.lifestyle?.livingSpace === 'apartment' && pet.species === 'cat') {
-    score += 10
-    factors.push('Apartment suitable')
-  }
-  if (adopterProfile.lifestyle?.livingSpace === 'house' && pet.species === 'dog') {
-    score += 10
-    factors.push('House suitable')
-  }
-  
-  // Age preferences
-  if (adopterProfile.preferences?.agePreference === 'young' && pet.age <= 2) {
-    score += 15
-    factors.push('Young pet')
-  }
-  if (adopterProfile.preferences?.agePreference === 'adult' && pet.age > 2 && pet.age <= 6) {
-    score += 15
-    factors.push('Adult pet')
-  }
-  if (adopterProfile.preferences?.agePreference === 'senior' && pet.age > 6) {
-    score += 15
-    factors.push('Senior pet')
-  }
-  
-  return Math.min(100, Math.max(0, score))
-}
+]
 
+// Provider component
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState)
-  
-  // Calculate matches when adopter profile changes
+
+  // Initialize mock data
   useEffect(() => {
-    if (state.adopterProfile && state.pets.length > 0) {
+    dispatch({ type: ActionTypes.SET_PETS, payload: mockPets })
+  }, [])
+
+  // Actions
+  const actions = {
+    setUser: (user, role) => {
+      dispatch({ type: ActionTypes.SET_USER, payload: { user, role } })
+    },
+    
+    setCurrentView: (view) => {
+      dispatch({ type: ActionTypes.SET_CURRENT_VIEW, payload: view })
+    },
+    
+    addPet: (pet) => {
+      const newPet = {
+        ...pet,
+        petId: Date.now().toString(),
+        status: 'available'
+      }
+      dispatch({ type: ActionTypes.ADD_PET, payload: newPet })
+    },
+    
+    updatePet: (pet) => {
+      dispatch({ type: ActionTypes.UPDATE_PET, payload: pet })
+    },
+    
+    calculateMatchScore: (adopterProfile, pet) => {
+      // Simple matching algorithm based on compatibility factors
+      let score = 0
+      const factors = []
+      
+      // Energy level compatibility
+      const energyMap = { 'very-low': 1, 'low': 2, 'medium': 3, 'high': 4, 'very-high': 5 }
+      const adopterEnergy = energyMap[adopterProfile.lifestyle?.energyLevel] || 3
+      const petEnergy = energyMap[pet.temperament?.energy] || 3
+      
+      const energyDiff = Math.abs(adopterEnergy - petEnergy)
+      const energyScore = Math.max(0, 100 - (energyDiff * 20))
+      score += energyScore * 0.3
+      factors.push({ factor: 'Energy Level', score: energyScore })
+      
+      // Experience compatibility
+      const experienceMap = { 'beginner': 1, 'some': 2, 'experienced': 3, 'expert': 4 }
+      const adopterExp = experienceMap[adopterProfile.experienceLevel] || 2
+      const requiredExp = pet.temperament?.trainability === 'high' ? 3 : 
+                         pet.temperament?.trainability === 'very-high' ? 4 : 2
+      
+      const expScore = adopterExp >= requiredExp ? 100 : (adopterExp / requiredExp) * 100
+      score += expScore * 0.25
+      factors.push({ factor: 'Experience Match', score: expScore })
+      
+      // Household compatibility
+      let householdScore = 100
+      if (adopterProfile.householdComposition?.hasKids && !pet.behavioralNotes?.goodWithKids) {
+        householdScore -= 50
+      }
+      if (adopterProfile.householdComposition?.hasPets && !pet.behavioralNotes?.goodWithPets) {
+        householdScore -= 30
+      }
+      score += householdScore * 0.25
+      factors.push({ factor: 'Household Fit', score: householdScore })
+      
+      // Species preference
+      const speciesScore = adopterProfile.preferences?.preferredSpecies?.includes(pet.species.toLowerCase()) ? 100 : 70
+      score += speciesScore * 0.2
+      factors.push({ factor: 'Species Preference', score: speciesScore })
+      
+      return {
+        overall: Math.round(score),
+        factors: factors
+      }
+    },
+    
+    generateMatches: (adopterProfile) => {
       const matches = state.pets
         .filter(pet => pet.status === 'available')
-        .map(pet => ({
-          ...pet,
-          matchScore: calculateMatchScore(state.adopterProfile, pet)
-        }))
+        .map(pet => {
+          const matchData = actions.calculateMatchScore(adopterProfile, pet)
+          return {
+            matchId: `${adopterProfile.profileId}-${pet.petId}`,
+            profileId: adopterProfile.profileId,
+            petId: pet.petId,
+            pet: pet,
+            matchScore: matchData.overall,
+            matchFactors: matchData.factors,
+            matchDate: new Date().toISOString(),
+            adoptionStatus: 'potential'
+          }
+        })
         .sort((a, b) => b.matchScore - a.matchScore)
       
-      dispatch({ type: 'SET_MATCHES', payload: matches })
+      dispatch({ type: ActionTypes.SET_MATCHES, payload: matches })
+      return matches
+    },
+    
+    setError: (error) => {
+      dispatch({ type: ActionTypes.SET_ERROR, payload: error })
+    },
+    
+    clearError: () => {
+      dispatch({ type: ActionTypes.CLEAR_ERROR })
     }
-  }, [state.adopterProfile, state.pets])
-  
-  const login = (userData) => {
-    dispatch({ type: 'LOGIN', payload: userData })
   }
-  
-  const logout = () => {
-    dispatch({ type: 'LOGOUT' })
-  }
-  
-  const setAdopterProfile = (profile) => {
-    dispatch({ type: 'SET_ADOPTER_PROFILE', payload: profile })
-  }
-  
-  const addFavorite = (petId) => {
-    dispatch({ type: 'ADD_FAVORITE', payload: petId })
-  }
-  
-  const removeFavorite = (petId) => {
-    dispatch({ type: 'REMOVE_FAVORITE', payload: petId })
-  }
-  
-  const addPet = (petData) => {
-    const pet = {
-      ...petData,
-      petId: Date.now().toString(),
-      status: 'available'
-    }
-    dispatch({ type: 'ADD_PET', payload: pet })
-  }
-  
-  const updatePet = (petData) => {
-    dispatch({ type: 'UPDATE_PET', payload: petData })
-  }
-  
+
   const value = {
-    ...state,
-    login,
-    logout,
-    setAdopterProfile,
-    addFavorite,
-    removeFavorite,
-    addPet,
-    updatePet
+    state,
+    actions
   }
-  
+
   return (
     <AppContext.Provider value={value}>
       {children}
@@ -271,7 +257,7 @@ export function AppProvider({ children }) {
 export function useApp() {
   const context = useContext(AppContext)
   if (!context) {
-    throw new Error('useApp must be used within AppProvider')
+    throw new Error('useApp must be used within an AppProvider')
   }
   return context
 }
